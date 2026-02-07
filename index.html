@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous Nations - AI-Driven RTS</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <h1>AUTONOMOUS NATIONS</h1>
+        <p>Initializing AI-Driven Civilization Simulation...</p>
+    </div>
+
+    <!-- Game Container -->
+    <div id="game-container"></div>
+
+    <!-- Config Panel (DOM overlay for text inputs) -->
+    <div id="config-overlay">
+        <div id="config-panel" style="position:relative;">
+            <button class="close-btn" onclick="document.getElementById('config-overlay').classList.remove('visible')">&times;</button>
+
+            <h2>CONFIGURATION</h2>
+
+            <!-- API Settings -->
+            <h3>AI Agent Connection</h3>
+            <label for="api-provider">LLM Provider</label>
+            <select id="api-provider">
+                <option value="claude">Claude (Anthropic)</option>
+                <option value="openai">OpenAI</option>
+                <option value="ollama">Ollama (Local)</option>
+            </select>
+
+            <label for="api-key">API Key</label>
+            <div class="config-row">
+                <input type="password" id="api-key" placeholder="Enter your API key...">
+                <button id="api-connect-btn" onclick="connectApi()">Connect</button>
+            </div>
+            <div id="api-status" style="margin-top:6px;font-size:12px;">
+                <span class="status-dot disconnected"></span>
+                <span>Not connected - agents using heuristic fallback</span>
+            </div>
+
+            <label for="api-model">Model</label>
+            <select id="api-model">
+                <option value="claude-sonnet-4-20250514">Claude Sonnet</option>
+                <option value="claude-haiku-4-20250414">Claude Haiku (faster)</option>
+                <option value="gpt-4o-mini">GPT-4o Mini</option>
+                <option value="gpt-4o">GPT-4o</option>
+                <option value="llama3">Llama 3 (Ollama)</option>
+            </select>
+
+            <!-- Game Settings -->
+            <div class="config-section">
+                <h3>Game Settings</h3>
+
+                <label>Simulation Speed</label>
+                <div class="speed-controls">
+                    <button class="speed-btn" data-speed="0.5">0.5x</button>
+                    <button class="speed-btn active" data-speed="1">1x</button>
+                    <button class="speed-btn" data-speed="2">2x</button>
+                    <button class="speed-btn" data-speed="5">5x</button>
+                    <button class="speed-btn" data-speed="10">10x</button>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <div class="toggle-row">
+                        <span>Show Thought Bubbles</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggle-thoughts" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span>Show Territory Overlay</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggle-territory" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span>Show Resource Indicators</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggle-resources" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span>Auto-Camera Follow Events</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggle-autofollow">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Soul Editor -->
+            <div class="config-section">
+                <h3>Soul Editor</h3>
+                <label for="soul-selector">Select Agent Soul</label>
+                <select id="soul-selector">
+                    <optgroup label="Nations">
+                        <option value="nation_verdantia">Verdantia (Nation)</option>
+                        <option value="nation_ironhold">Ironhold (Nation)</option>
+                        <option value="nation_azuremist">Azuremist (Nation)</option>
+                        <option value="nation_embercrown">Embercrown (Nation)</option>
+                    </optgroup>
+                    <optgroup label="Citizen Archetypes">
+                        <option value="citizen_farmer">Farmer</option>
+                        <option value="citizen_miner">Miner</option>
+                        <option value="citizen_hunter">Hunter</option>
+                        <option value="citizen_soldier">Soldier</option>
+                        <option value="citizen_builder">Builder</option>
+                        <option value="citizen_trader">Trader</option>
+                        <option value="citizen_scholar">Scholar</option>
+                        <option value="citizen_leader">Leader</option>
+                    </optgroup>
+                </select>
+                <textarea id="soul-editor-textarea" placeholder="Select a soul to edit..."></textarea>
+                <button onclick="saveSoul()">Save Soul</button>
+                <button class="danger" onclick="resetSoul()">Reset to Default</button>
+            </div>
+
+            <!-- Stats -->
+            <div class="config-section">
+                <h3>Agent Statistics</h3>
+                <div id="agent-stats" style="font-size:12px;color:#888;">
+                    <div>LLM Requests: <span id="stat-requests">0</span></div>
+                    <div>Fallback Decisions: <span id="stat-fallbacks">0</span></div>
+                    <div>Queue Length: <span id="stat-queue">0</span></div>
+                    <div>Avg Response Time: <span id="stat-response-time">0ms</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="tooltip"></div>
+
+    <!-- Game Script -->
+    <script type="module" src="js/main.js?v=9"></script>
+
+    <script>
+        // Config panel helper functions (global scope for onclick handlers)
+        function connectApi() {
+            const provider = document.getElementById('api-provider').value;
+            const apiKey = document.getElementById('api-key').value;
+            const model = document.getElementById('api-model').value;
+            const statusEl = document.getElementById('api-status');
+
+            if (!apiKey && provider !== 'ollama') {
+                statusEl.innerHTML = '<span class="status-dot disconnected"></span><span>Please enter an API key</span>';
+                return;
+            }
+
+            statusEl.innerHTML = '<span class="status-dot testing"></span><span>Testing connection...</span>';
+
+            // Dispatch custom event for game to pick up
+            window.dispatchEvent(new CustomEvent('api-config-changed', {
+                detail: { provider, apiKey, model }
+            }));
+
+            // The game scene will update this status
+            setTimeout(() => {
+                const dot = statusEl.querySelector('.status-dot');
+                if (dot && dot.classList.contains('testing')) {
+                    statusEl.innerHTML = '<span class="status-dot connected"></span><span>Connected - agents using LLM decisions</span>';
+                }
+            }, 2000);
+        }
+
+        function saveSoul() {
+            const selector = document.getElementById('soul-selector').value;
+            const content = document.getElementById('soul-editor-textarea').value;
+            window.dispatchEvent(new CustomEvent('soul-updated', {
+                detail: { soulId: selector, content }
+            }));
+        }
+
+        function resetSoul() {
+            const selector = document.getElementById('soul-selector').value;
+            window.dispatchEvent(new CustomEvent('soul-reset', {
+                detail: { soulId: selector }
+            }));
+        }
+
+        // Speed button handlers
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const speed = parseFloat(btn.dataset.speed);
+                window.dispatchEvent(new CustomEvent('game-speed-changed', {
+                    detail: { speed }
+                }));
+            });
+        });
+
+        // Soul selector handler
+        document.getElementById('soul-selector').addEventListener('change', (e) => {
+            window.dispatchEvent(new CustomEvent('soul-selected', {
+                detail: { soulId: e.target.value }
+            }));
+        });
+
+        // Toggle handlers
+        ['toggle-thoughts', 'toggle-territory', 'toggle-resources', 'toggle-autofollow'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', () => {
+                    window.dispatchEvent(new CustomEvent('toggle-changed', {
+                        detail: { toggle: id.replace('toggle-', ''), value: el.checked }
+                    }));
+                });
+            }
+        });
+
+        // Remove loading screen after Phaser boots
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const ls = document.getElementById('loading-screen');
+                if (ls) {
+                    ls.classList.add('fade-out');
+                    setTimeout(() => ls.remove(), 500);
+                }
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

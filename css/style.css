@@ -1,0 +1,394 @@
+/* ============================================================================
+   style.css - UI Overlay Styles for Autonomous Nations RTS
+   ============================================================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0d0d1a;
+    font-family: 'Courier New', monospace;
+    color: #e0e0e0;
+}
+
+#game-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+#game-container canvas {
+    display: block;
+}
+
+/* ==========================================
+   Config Panel (DOM overlay)
+   ========================================== */
+
+#config-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+#config-overlay.visible {
+    display: flex;
+}
+
+#config-panel {
+    background: rgba(20, 20, 40, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 24px;
+    width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+#config-panel h2 {
+    font-size: 18px;
+    color: #fff;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+#config-panel h3 {
+    font-size: 14px;
+    color: #aaa;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#config-panel label {
+    display: block;
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 4px;
+    margin-top: 10px;
+}
+
+#config-panel select,
+#config-panel input[type="text"],
+#config-panel input[type="password"],
+#config-panel textarea {
+    width: 100%;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: #e0e0e0;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#config-panel select:focus,
+#config-panel input:focus,
+#config-panel textarea:focus {
+    border-color: rgba(76, 175, 80, 0.5);
+}
+
+#config-panel textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+#config-panel select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+}
+
+#config-panel select option {
+    background: #1a1a2e;
+    color: #e0e0e0;
+}
+
+#config-panel button {
+    padding: 8px 16px;
+    background: rgba(76, 175, 80, 0.3);
+    border: 1px solid rgba(76, 175, 80, 0.5);
+    border-radius: 6px;
+    color: #4CAF50;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    margin-right: 8px;
+}
+
+#config-panel button:hover {
+    background: rgba(76, 175, 80, 0.5);
+    color: #fff;
+}
+
+#config-panel button.danger {
+    background: rgba(239, 83, 80, 0.3);
+    border-color: rgba(239, 83, 80, 0.5);
+    color: #EF5350;
+}
+
+#config-panel button.danger:hover {
+    background: rgba(239, 83, 80, 0.5);
+    color: #fff;
+}
+
+#config-panel button.close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+#config-panel button.close-btn:hover {
+    color: #fff;
+}
+
+.config-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.config-row input {
+    flex: 1;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.status-dot.connected {
+    background: #4CAF50;
+    box-shadow: 0 0 6px rgba(76, 175, 80, 0.5);
+}
+
+.status-dot.disconnected {
+    background: #EF5350;
+    box-shadow: 0 0 6px rgba(239, 83, 80, 0.5);
+}
+
+.status-dot.testing {
+    background: #FFC107;
+    box-shadow: 0 0 6px rgba(255, 193, 7, 0.5);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* Toggle switches */
+.toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+}
+
+.toggle-row span {
+    font-size: 13px;
+    color: #ccc;
+}
+
+.toggle {
+    position: relative;
+    width: 40px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle .slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.toggle .slider:before {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #666;
+    top: 2px;
+    left: 2px;
+    transition: 0.3s;
+}
+
+.toggle input:checked + .slider {
+    background: rgba(76, 175, 80, 0.3);
+}
+
+.toggle input:checked + .slider:before {
+    background: #4CAF50;
+    transform: translateX(20px);
+}
+
+/* Speed controls */
+.speed-controls {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.speed-btn {
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    margin: 0 !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #888 !important;
+}
+
+.speed-btn.active {
+    background: rgba(66, 165, 245, 0.3) !important;
+    border-color: rgba(66, 165, 245, 0.5) !important;
+    color: #42A5F5 !important;
+}
+
+/* Soul editor */
+#soul-editor-textarea {
+    font-size: 11px;
+    line-height: 1.5;
+    min-height: 200px;
+}
+
+/* Section dividers */
+.config-section {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 12px;
+    margin-top: 16px;
+}
+
+/* Scrollbar styling */
+#config-panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+#config-panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#config-panel::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+#config-panel::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================================
+   Tooltip
+   ========================================== */
+#tooltip {
+    display: none;
+    position: fixed;
+    background: rgba(10, 10, 25, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #ddd;
+    z-index: 999;
+    pointer-events: none;
+    max-width: 250px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+#tooltip.visible {
+    display: block;
+}
+
+/* ==========================================
+   Loading Screen
+   ========================================== */
+#loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #0d0d1a;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    transition: opacity 0.5s;
+}
+
+#loading-screen.fade-out {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#loading-screen h1 {
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+}
+
+#loading-screen p {
+    font-size: 13px;
+    color: #666;
+    letter-spacing: 1px;
+}
+
+/* Nation color utilities */
+.nation-verdantia { color: #4CAF50; }
+.nation-ironhold { color: #78909C; }
+.nation-azuremist { color: #42A5F5; }
+.nation-embercrown { color: #EF5350; }
+
+.bg-verdantia { background-color: rgba(76, 175, 80, 0.2); }
+.bg-ironhold { background-color: rgba(120, 144, 156, 0.2); }
+.bg-azuremist { background-color: rgba(66, 165, 245, 0.2); }
+.bg-embercrown { background-color: rgba(239, 83, 80, 0.2); }
